@@ -1,0 +1,24 @@
+.chat-menu-wrap { position: relative; flex: none; }
+.chat-more[aria-expanded="true"] { background: #202d2b; color: var(--teal); }
+.chat-action-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 7px);
+  right: 0;
+  display: grid;
+  min-width: 238px;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #344340;
+  border-radius: 10px;
+  background: #192123;
+  box-shadow: 0 14px 34px #0008;
+}
+.chat-action-menu[hidden] { display: none; }
+.chat-action-menu button { min-height: 38px; border: 0; border-radius: 7px; background: transparent; color: #c8d2cc; padding: 0 10px; text-align: left; font-size: 11px; cursor: pointer; }
+.chat-action-menu button:hover:not(:disabled), .chat-action-menu button:focus-visible { background: #23312e; color: #eff8f2; }
+.chat-action-menu button:disabled { color: #65716c; cursor: not-allowed; }
+
+@media (max-width: 560px) {
+  .chat-action-menu { right: -3px; min-width: min(238px, calc(100vw - 28px)); }
+}

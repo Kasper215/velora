@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+COPY backend/requirements.txt /app/backend/requirements.txt
+RUN python -m pip install --no-cache-dir -r /app/backend/requirements.txt
+
+COPY backend /app/backend
+COPY frontend /app/frontend
+RUN useradd --create-home --uid 10001 velora \
+    && mkdir -p /data /app/backend/media \
+    && chown -R velora:velora /app/backend /app/frontend /data
+
+WORKDIR /app/backend
+ENV PYTHONPATH=/app/backend \
+    DJANGO_SETTINGS_MODULE=velora_backend.settings
+
+USER 10001:10001
+EXPOSE 8000
+CMD ["sh", "-c", "python manage.py migrate && python manage.py seed_demo_characters && exec python manage.py runserver 0.0.0.0:8000"]

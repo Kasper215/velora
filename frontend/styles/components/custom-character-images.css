@@ -1,0 +1,4 @@
+.character-card.has-custom-image::before { background-image: var(--custom-image); background-size: cover; background-position: var(--custom-position, center 35%); }
+.profile-hero.has-custom-image::before { background-image: var(--custom-image); background-size: cover; background-position: var(--custom-position, center 34%); }
+.portrait.has-custom-image, .aside-cover.has-custom-image { background-image: var(--custom-image); background-size: cover; background-position: var(--custom-position, center 33%); }
+.creator-preview-art.has-custom-image { background-image: linear-gradient(0deg, #101719 0%, transparent 72%), var(--custom-image); background-size: 100% 100%, cover; background-position: center, var(--custom-position, center 34%); }

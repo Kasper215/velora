@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111619">
+  <meta name="description" content="Velora — находи персонажей и начинай разговоры.">
+  <title>Velora — персонажи и разговоры</title>
+  <link rel="stylesheet" href="styles.css?v=response-typing-1">
+  <link rel="stylesheet" href="styles/components/character-profile.css?v=response-typing-1">
+  <link rel="stylesheet" href="styles/components/message-actions.css?v=message-type-1">
+  <link rel="stylesheet" href="styles/components/chat-action-menu.css">
+  <link rel="stylesheet" href="styles/components/character-creator.css?v=response-typing-1">
+  <link rel="stylesheet" href="styles/components/custom-character-images.css">
+  <link rel="stylesheet" href="styles/components/profile-settings.css">
+  <link rel="stylesheet" href="styles/components/character-management.css">
+  <link rel="stylesheet" href="styles/components/world-builder.css">
+  <link rel="stylesheet" href="styles/components/appearance.css">
+  <link rel="stylesheet" href="styles/components/auth.css?v=auth-gate-2">
+  <script src="scripts/data/characters.js" defer></script>
+  <script src="scripts/services/local-storage.js" defer></script>
+  <script src="scripts/services/api.js?v=csrf-refresh-1" defer></script>
+  <script src="scripts/services/session-state.js" defer></script>
+  <script src="scripts/components/conversation-items.js" defer></script>
+  <script src="scripts/components/character-card.js" defer></script>
+  <script src="scripts/components/character-profile.js" defer></script>
+  <script src="scripts/app.js?v=message-format-2" defer></script>
+</head>
+<body class="auth-required">
+  <svg class="icon-bank" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.1A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.7-7.1L3 10.2 21 3Z"/><path d="M10.1 13.9 21 3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.4 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></symbol>
+    <symbol id="i-thumb-up" viewBox="0 0 24 24"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3ZM7 10l5-8c2 0 3 1.6 2.4 3.5L13 10h5.8a3 3 0 0 1 2.9 3.8l-1.6 6A3 3 0 0 1 17.2 22H7"/></symbol>
+    <symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3ZM7 14l5 8c2 0 3-1.6 2.4-3.5L13 14h5.8a3 3 0 0 0 2.9-3.8l-1.6-6A3 3 0 0 0 17.2 2H7"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Основная навигация">
+      <a class="brand" href="#home" aria-label="Velora, главная">
+        <span class="brand-mark"><span>V</span><i></i></span><span class="brand-name">VELORA</span>
+      </a>
+      <nav class="primary-nav">
+        <button class="nav-item active" data-page="discover"><svg><use href="#i-compass"/></svg><span>Персонажи</span></button>
+        <button class="nav-item" data-page="create"><svg><use href="#i-plus"/></svg><span>Создать</span></button>
+        <button class="nav-item" data-page="chats"><svg><use href="#i-chat"/></svg><span>Чаты</span><span class="nav-count">3</span></button>
+        <button class="nav-item" data-page="favorites"><svg><use href="#i-heart"/></svg><span>Избранное</span><span class="nav-count" id="favoriteCount">0</span></button>
+        <button class="nav-item nav-worlds" data-page="worlds"><svg><use href="#i-world"/></svg><span>Миры</span><span class="nav-soon" id="worldNavCount">создать</span></button>
+      </nav>
+      <div class="sidebar-rule"></div>
+      <div class="recent-head"><span>Недавние чаты</span><button class="subtle-icon" aria-label="Новый чат" data-action="new-chat"><svg><use href="#i-plus"/></svg></button></div>
+      <div class="recent-list" id="recentList"></div>
+      <div class="sidebar-bottom"><button class="profile-avatar" data-user-avatar data-action="open-profile-settings" aria-label="Настроить личный профиль">Д</button><div class="profile-copy"><b data-user-name>Даниил</b><span data-user-about>Личный профиль</span></div><button class="subtle-icon settings-btn" data-action="open-appearance-settings" aria-label="Настройки оформления">···</button></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-context"><span class="status-pip"></span><span id="topContext">Пространство для разговоров</span></div>
+        <div class="topbar-actions"><button class="top-action" aria-label="Уведомления" title="Уведомления">◌</button><button class="top-action appearance-shortcut" type="button" data-action="open-appearance-settings" aria-label="Настроить тему интерфейса" title="Тема интерфейса">◐</button><button class="auth-open-button" type="button" data-action="open-auth" aria-haspopup="dialog" aria-controls="authDialog"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Войти</span></button><button type="button" class="top-profile" data-action="open-profile-settings" aria-label="Настроить личный профиль"><span class="profile-avatar small" data-user-avatar aria-hidden="true">Д</span><span data-user-name>Даниил</span><span class="chevron" aria-hidden="true">⌄</span></button></div>
+      </header>
+
+      <section class="page-view active" id="discoverPage" aria-labelledby="discoverTitle">
+        <div class="welcome-row">
+          <div><div class="section-kicker"><span class="kicker-line"></span> ТВОЁ ПРОСТРАНСТВО</div><h1 id="discoverTitle">Кого хочешь встретить?</h1><p class="page-intro">Найди персонажа под настроение и начни разговор.</p></div>
+          <button class="create-character" data-action="create-character"><span class="create-symbol"><svg><use href="#i-plus"/></svg></span><span>Создать персонажа</span></button>
+        </div>
+
+        <label class="search-field"><svg><use href="#i-search"/></svg><input id="characterSearch" type="search" placeholder="Имя, тема или настроение" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <div class="filters" role="group" aria-label="Фильтры персонажей">
+          <button class="filter-chip selected" data-filter="all">Для тебя</button><button class="filter-chip" data-filter="fantasy">Фэнтези</button><button class="filter-chip" data-filter="romance">Романтика</button><button class="filter-chip" data-filter="adventure">Приключения</button><button class="filter-chip" data-filter="mystery">Тайны</button>
+        </div>
+
+        <section class="character-drafts" id="characterDraftsSection" aria-label="Черновики персонажей" hidden><div class="character-drafts-heading"><span class="status-pip"></span><b>Незаконченные анкеты</b></div><div class="character-drafts-list" id="characterDraftsList"></div></section>
+
+        <section class="content-section continue-section" aria-labelledby="continueTitle">
+          <div class="section-heading"><div><h2 id="continueTitle">Продолжить разговор</h2><p>Там, где остановились</p></div><button class="text-button" data-page="chats">Все чаты <svg><use href="#i-arrow"/></svg></button></div>
+          <div class="continue-list" id="continueList"></div>
+        </section>
+
+        <section class="content-section discovery-section" aria-labelledby="charactersTitle">
+          <div class="section-heading"><div><h2 id="charactersTitle">Персонажи для тебя</h2><p>Новые знакомства, которые могут понравиться</p></div><div class="carousel-controls"><button class="carousel-control" aria-label="Прокрутить влево" data-scroll="-1">‹</button><button class="carousel-control" aria-label="Прокрутить вправо" data-scroll="1">›</button></div></div>
+          <div class="character-grid" id="characterGrid" tabindex="0" aria-label="Карточки персонажей"></div>
+          <div class="empty-state" id="emptyState" hidden><span class="empty-orbit">V</span><b>Пока никого не нашли</b><span>Измени запрос или выбери другую тему.</span></div>
+        </section>
+
+        <section class="content-section my-characters-section" id="myCharactersSection" aria-labelledby="myCharactersTitle" hidden>
+          <div class="section-heading my-characters-heading"><div><h2 id="myCharactersTitle">Мои персонажи</h2><p>Персонажи, которых ты создал</p></div><div class="my-characters-tools"><label class="my-character-search"><svg><use href="#i-search"/></svg><input id="myCharacterSearch" type="search" placeholder="Найти своего персонажа" aria-label="Найти своего персонажа"></label><label class="my-character-sort"><span>Сортировка</span><select id="myCharacterSort" aria-label="Сортировать своих персонажей"><option value="recent">Сначала новые</option><option value="name">По имени</option><option value="genre">По жанру</option></select></label></div></div>
+          <div class="my-character-grid" id="myCharacterGrid"></div><div class="empty-state my-characters-empty" id="myCharactersEmpty" hidden><b>Совпадений нет</b><span>Попробуй изменить запрос.</span></div>
+        </section>
+
+        <section class="worlds-strip" aria-label="Миры Velora"><div class="worlds-copy"><span class="world-icon"><svg><use href="#i-world"/></svg></span><div><b>Хочется большего, чем один разговор?</b><span>Загляни в живые миры Velora</span></div></div><button class="worlds-link" data-page="worlds">Посмотреть миры <svg><use href="#i-arrow"/></svg></button></section>
+      </section>
+
+      <section class="page-view creator-page" id="createPage" aria-labelledby="creatorTitle" hidden>
+        <header class="creator-heading">
+          <div><div class="section-kicker"><span class="kicker-line"></span> НОВОЕ ЗНАКОМСТВО</div><h1 id="creatorTitle">Создай персонажа</h1><p class="page-intro">Опиши его мир, голос и то, с чего начнётся ваш разговор.</p></div>
+          <span class="creator-step-label" id="creatorDraftStatus" role="status" aria-live="polite"><i></i> Черновик сохраняется автоматически</span>
+        </header>
+        <form id="characterForm" class="creator-form">
+          <div class="creator-layout">
+            <div class="creator-fields">
+              <section class="creator-panel" aria-labelledby="creatorBasicsTitle">
+                <div class="creator-panel-heading"><span>01</span><div><h2 id="creatorBasicsTitle">Знакомство</h2><p>Имя и короткое описание — первое, что увидят другие.</p></div></div>
+                <div class="creator-field-grid">
+                  <label class="creator-field">Имя персонажа<input name="name" required maxlength="40" placeholder="Например, Мира Ветрова"><small>До 40 символов</small></label>
+                  <label class="creator-field">Роль или жанр<input name="label" required maxlength="32" value="Новый персонаж" placeholder="Тихая драма, детектив…"></label>
+                  <label class="creator-field creator-field-wide">Короткое описание<textarea name="bio" required maxlength="180" rows="2" placeholder="Кто он и чем может быть интересен?"></textarea></label>
+                  <label class="creator-field">Направление<select name="genre"><option value="mystery">Тайна и драма</option><option value="fantasy">Фэнтези</option><option value="romance">Романтика</option><option value="adventure">Приключения</option></select></label>
+                </div>
+              </section>
+
+              <section class="creator-panel" aria-labelledby="creatorCharacterTitle">
+                <div class="creator-panel-heading"><span>02</span><div><h2 id="creatorCharacterTitle">Характер</h2><p>Детали, которые помогут представить персонажа.</p></div></div>
+                <div class="creator-field-grid">
+                  <label class="creator-field">Возраст<input name="age" maxlength="24" placeholder="Например, 27 лет"></label>
+                  <label class="creator-field">Обращение<input name="pronouns" maxlength="32" placeholder="она / её"></label>
+                  <label class="creator-field creator-field-wide">Черты характера<input name="traits" maxlength="140" placeholder="Наблюдательный, ироничный, надёжный"><small>Перечисли через запятую</small></label>
+                  <label class="creator-field creator-field-wide">Какой он?<textarea name="personality" maxlength="500" rows="3" placeholder="Манера общения, привычки, сильные стороны и противоречия"></textarea></label>
+                </div>
+              </section>
+
+              <section class="creator-panel" aria-labelledby="creatorStoryTitle">
+                <div class="creator-panel-heading"><span>03</span><div><h2 id="creatorStoryTitle">История и первое сообщение</h2><p>Задай контекст и начни сцену с реплики.</p></div></div>
+                <div class="creator-field-grid">
+                  <label class="creator-field creator-field-wide">Предыстория<textarea name="background" maxlength="700" rows="3" placeholder="Откуда он, что пережил и что для него важно"></textarea></label>
+                  <label class="creator-field creator-field-wide">Сценарий знакомства<textarea name="scenario" maxlength="600" rows="3" placeholder="Где вы встретились? Что происходит прямо сейчас?"></textarea></label>
+                  <label class="creator-field creator-field-wide">Первое сообщение<textarea name="greeting" required maxlength="400" rows="3" placeholder="Напиши первую реплику от лица персонажа"></textarea></label>
+                  <label class="creator-field creator-field-wide">Темы разговора<input name="tags" maxlength="160" placeholder="Тайна, путешествие, доверие"><small>Раздели темы запятыми</small></label>
+                </div>
+              </section>
+            </div>
+
+            <aside class="creator-preview-column" aria-label="Предпросмотр персонажа">
+              <div class="creator-preview-label">ПРЕДПРОСМОТР</div>
+              <article class="creator-preview-card">
+                <div class="creator-preview-art" id="creatorPreviewArt" data-portrait="0"><span id="creatorPreviewLabel">Новый персонаж</span></div>
+                <div class="creator-preview-copy"><h2 id="creatorPreviewName">Имя персонажа</h2><p id="creatorPreviewBio">Короткое описание появится здесь.</p><div class="creator-preview-greeting"><small>ПЕРВАЯ РЕПЛИКА</small><span id="creatorPreviewGreeting">Твоё первое сообщение появится здесь.</span></div></div>
+              </article>
+              <section class="photo-upload-panel" aria-labelledby="photoUploadTitle">
+                <h2 id="photoUploadTitle">Фото персонажа</h2>
+                <label class="photo-upload-dropzone" for="characterPhoto"><span class="photo-upload-icon"><svg aria-hidden="true"><use href="#i-plus"/></svg></span><span><b>Загрузить фото</b><small>JPG, PNG или WebP · до 12 МБ</small></span><input id="characterPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <button type="button" class="photo-remove" id="removeCharacterPhoto" hidden>Удалить загруженное фото</button>
+                <p class="photo-upload-status" id="photoUploadStatus" role="status" aria-live="polite">Фото сожмётся автоматически и сохранится в профиле.</p>
+                <fieldset class="photo-crop-controls" id="photoCropControls" hidden><legend>Кадрирование фото</legend><label>По горизонтали<input id="photoCropX" type="range" min="0" max="100" value="50"><span id="photoCropXValue">50%</span></label><label>По вертикали<input id="photoCropY" type="range" min="0" max="100" value="34"><span id="photoCropYValue">34%</span></label></fieldset>
+              </section>
+              <fieldset class="portrait-picker"><legend>Или выбери образ Velora</legend><div class="portrait-options">
+                <button type="button" class="portrait-option selected" data-portrait-pick="0" aria-label="Выбрать портрет 1" aria-pressed="true"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="1" aria-label="Выбрать портрет 2" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="2" aria-label="Выбрать портрет 3" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="3" aria-label="Выбрать портрет 4" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="4" aria-label="Выбрать портрет 5" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="5" aria-label="Выбрать портрет 6" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="6" aria-label="Выбрать портрет 7" aria-pressed="false"></button>
+                <button type="button" class="portrait-option" data-portrait-pick="7" aria-label="Выбрать портрет 8" aria-pressed="false"></button>
+              </div><small>Портреты можно будет заменить позже.</small></fieldset>
+              <div class="creator-preview-note"><span class="status-pip"></span><span>Профиль можно будет дополнить после создания.</span></div>
+            </aside>
+          </div>
+          <footer class="creator-footer"><button type="button" class="creator-cancel" data-action="creator-cancel">Вернуться к персонажам</button><button type="button" class="creator-preview-button" data-action="preview-character">Предпросмотр</button><button type="button" class="creator-clear-draft" data-action="clear-character-draft">Очистить черновик</button><button type="submit" class="creator-submit"><span id="creatorSubmitLabel">Создать персонажа</span><svg><use href="#i-arrow"/></svg></button></footer>
+        </form>
+      </section>
+
+      <section class="page-view chat-page" id="chatPage" aria-label="Переписка с персонажем" hidden>
+        <div class="chat-layout">
+          <div class="chat-main">
+            <div class="chat-header"><button class="back-button" data-page="discover" aria-label="Назад к персонажам"><svg><use href="#i-back"/></svg></button><div class="portrait avatar-sprite sprite-0" id="chatAvatar"></div><button type="button" class="chat-person" id="chatProfileButton" aria-haspopup="dialog"><b id="chatName">Мира Ветрова</b><span><i class="online-dot"></i> Демо-чат</span></button><div class="chat-menu-wrap"><button type="button" class="subtle-icon chat-more" aria-label="Дополнительные действия" aria-expanded="false" aria-controls="chatActionMenu"><svg><use href="#i-more"/></svg></button><div class="chat-action-menu" id="chatActionMenu" hidden><button type="button" data-chat-menu="edit-last">Изменить последнее сообщение</button><button type="button" data-chat-menu="regenerate">Попросить ответить ещё раз</button></div></div></div>
+            <div class="chat-scroll" id="chatMessages" aria-live="polite"></div>
+            <form class="composer" id="composer"><button class="composer-add" type="button" aria-label="Дополнительно"><svg><use href="#i-plus"/></svg></button><input id="messageInput" aria-label="Сообщение персонажу" placeholder="Напиши сообщение…" autocomplete="off"><button class="composer-emoji" type="button" aria-label="Выразить эмоцию"><svg><use href="#i-smile"/></svg></button><button class="send-button" type="submit" aria-label="Отправить сообщение"><svg><use href="#i-send"/></svg></button></form>
+          </div>
+          <aside class="chat-aside"><div class="aside-cover sprite-0" id="asideCover"></div><div class="aside-profile"><div class="aside-kicker">ПЕРСОНАЖ</div><h2 id="asideName">Мира Ветрова</h2><p id="asideBio">Умеет замечать то, о чём другие предпочитают молчать.</p><div class="aside-tags"><span>Тихая драма</span><span>Тайны</span></div><div class="aside-divider"></div><span class="aside-label">ВАШ РАЗГОВОР</span><p class="aside-context">История сохраняется в этом браузере.</p><button class="aside-world" data-page="worlds"><svg><use href="#i-world"/></svg><span><b>Связанный мир</b><small>Мир выключен</small></span><span class="world-toggle" aria-hidden="true"></span></button></div></aside>
+        </div>
+      </section>
+
+      <section class="page-view favorites-page" id="favoritesPage" aria-labelledby="favoritesTitle" hidden>
+        <div class="section-kicker"><span class="kicker-line"></span> ТВОИ ПЕРСОНАЖИ</div>
+        <div class="favorites-heading"><div><h1 id="favoritesTitle">Избранное</h1><p class="page-intro">Персонажи, к которым хочется вернуться.</p></div></div>
+        <div class="character-grid favorites-grid" id="favoritesGrid"></div>
+        <div class="empty-state favorites-empty" id="favoritesEmpty" hidden><span class="empty-orbit">♡</span><b>Здесь пока пусто</b><span>Сохрани персонажа сердечком, чтобы быстро найти его позже.</span><button class="empty-discover" data-page="discover">Найти персонажа</button></div>
+      </section>
+
+      <section class="page-view worlds-page" id="worldsPage" hidden>
+        <header class="worlds-page-heading"><div class="worlds-heading"><div class="section-kicker"><span class="kicker-line"></span> ЖИВЫЕ ПРОСТРАНСТВА</div><h1>Миры Velora</h1><p class="page-intro">Создай мир со своими законами, жителями и темпом жизни. В песочнице история принадлежит тебе.</p></div><button type="button" class="world-create-button" data-action="create-world"><span>＋</span> Создать мир</button></header>
+        <section class="world-builder-intro"><div><span class="world-builder-orbit">V</span><div><b>Мир начинается с правил</b><p>Настрой свободу игрока, поведение NPC и то, насколько активно мир направляет историю.</p></div></div><span class="world-mode-pill"><i></i> Песочница включена по умолчанию</span></section>
+        <section class="world-cards world-user-cards" id="userWorldCards" aria-label="Созданные миры"></section>
+        <div class="world-empty-state" id="worldEmptyState" hidden><span class="world-empty-mark">＋</span><b>Здесь пока нет твоих миров</b><p>Начни с идеи, а детали и правила можно будет менять в любой момент.</p><button type="button" data-action="create-world">Создать первый мир</button></div>
+        <section class="world-examples" aria-labelledby="worldExamplesTitle"><div class="section-heading"><div><h2 id="worldExamplesTitle">Примеры миров</h2><p>Ориентиры для новых историй</p></div></div><div class="world-cards example-world-cards"><article class="world-card world-one"><div class="world-landscape"></div><div class="world-card-copy"><span>ГОРОДСКАЯ ТАЙНА</span><h2>Туманный берег</h2><p>Портовый город, в котором каждый знает о маяке свою версию правды.</p><button type="button" data-action="world-open">Изучить концепт <svg><use href="#i-arrow"/></svg></button></div></article><article class="world-card world-two"><div class="world-landscape"></div><div class="world-card-copy"><span>СВОБОДНОЕ ПУТЕШЕСТВИЕ</span><h2>Северный предел</h2><p>Суровые горы и дорога, которая появляется только зимой.</p><button type="button" data-action="world-open">Изучить концепт <svg><use href="#i-arrow"/></svg></button></div></article></div></section>
+      </section>
+    </main>
+  </div>
+  <dialog class="character-dialog profile-settings-dialog" id="profileSettingsDialog" aria-labelledby="profileSettingsTitle">
+    <form id="profileSettingsForm">
+      <div class="dialog-heading"><div><span class="section-kicker"><span class="kicker-line"></span> ТВОЙ АККАУНТ</span><h2 id="profileSettingsTitle">Личный профиль</h2><p>Настрой имя и то, как ты выглядишь в Velora.</p></div><button class="dialog-close" type="button" data-close-profile-settings aria-label="Закрыть настройки">×</button></div>
+      <div class="profile-settings-preview"><div class="profile-avatar profile-avatar-large" id="profileSettingsAvatar">Д</div><div><b id="profileSettingsPreviewName">Даниил</b><span>Личный профиль Velora</span></div></div>
+      <section class="account-settings-section" aria-labelledby="profileBasicsTitle"><div class="account-section-heading"><h3 id="profileBasicsTitle">Профиль</h3><p>Имя, фото и информация, видимая только тебе.</p></div>
+      <label class="form-label">Имя<input name="name" required maxlength="32" placeholder="Как к тебе обращаться"></label>
+      <label class="form-label">О себе<textarea name="about" maxlength="160" rows="3" placeholder="Пара слов о себе — это поле необязательное"></textarea><small class="profile-field-count"><span id="profileAboutCount">0</span> / 160</small></label><label class="form-label">Личные границы<textarea name="avoidTopics" maxlength="500" rows="2" placeholder="Темы, которые не должны появляться в диалогах"></textarea><small>Укажи конкретные темы через запятую. Движок проверит ответы перед показом.</small></label>
+      <fieldset class="profile-tone-picker"><legend>Цвет аватара</legend><div>
+        <button type="button" class="profile-tone selected" data-profile-tone="forest" aria-label="Зелёный цвет аватара" aria-pressed="true"></button>
+        <button type="button" class="profile-tone" data-profile-tone="blue" aria-label="Синий цвет аватара" aria-pressed="false"></button>
+        <button type="button" class="profile-tone" data-profile-tone="amber" aria-label="Янтарный цвет аватара" aria-pressed="false"></button>
+        <button type="button" class="profile-tone" data-profile-tone="rose" aria-label="Бордовый цвет аватара" aria-pressed="false"></button>
+      </div></fieldset>
+      <div class="profile-photo-control"><label for="profilePhoto">Фото профиля</label><div class="profile-photo-row"><label class="profile-photo-button" for="profilePhoto">Загрузить фото<input id="profilePhoto" name="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="profile-photo-remove" data-remove-profile-photo hidden>Удалить фото</button></div><small id="profilePhotoStatus" role="status" aria-live="polite">JPG, PNG или WebP · до 12 МБ</small></div>
+      </section>
+      <section class="account-settings-section content-preference-section" aria-labelledby="contentPreferenceTitle"><div class="account-section-heading"><h3 id="contentPreferenceTitle">Контент</h3><p>Режим выключен по умолчанию и действует на новые ответы.</p></div>
+        <label class="account-switch-row"><span><b>NSFW</b><small>Разрешить взрослые темы в новых ответах и генерации миров.</small></span><input type="checkbox" name="nsfwEnabled" id="nsfwEnabled"><i aria-hidden="true"></i></label>
+        <label class="adult-confirm-row"><input type="checkbox" name="adultConfirmed" id="adultConfirmed"><span>Подтверждаю, что мне исполнилось 18 лет.</span></label>
+        <small class="account-hint" id="nsfwAccountHint">Настройка сохраняется в аккаунте и не меняет уже созданные сообщения.</small>
+      </section>
+      <section class="account-settings-section account-only" data-account-only aria-labelledby="accountSecurityTitle"><div class="account-section-heading"><h3 id="accountSecurityTitle">Аккаунт и безопасность</h3><p>Почта используется для входа и восстановления доступа.</p></div>
+        <div class="current-email-line"><span>Текущий email</span><b id="currentAccountEmail">—</b></div>
+        <label class="form-label">Новый email<input type="email" id="newAccountEmail" autocomplete="email" maxlength="254" placeholder="name@example.com"></label>
+        <label class="form-label">Подтверди пароль для смены почты<input type="password" id="emailChangePassword" autocomplete="current-password"></label>
+        <div class="account-security-actions"><button type="button" class="dialog-cancel" id="requestEmailCode">Отправить код подтверждения</button></div>
+        <div id="emailCodePanel" class="email-code-panel" hidden><label class="form-label">Код из письма<input inputmode="numeric" autocomplete="one-time-code" id="emailChangeCode" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label><button type="button" class="dialog-submit" id="confirmEmailChange">Подтвердить email</button></div>
+        <p class="account-feedback" id="emailChangeStatus" role="status" aria-live="polite"></p>
+        <div class="account-subsection"><h4>Сменить пароль</h4><label class="form-label">Текущий пароль<input type="password" id="passwordCurrent" autocomplete="current-password"></label><label class="form-label">Новый пароль<input type="password" id="passwordNew" autocomplete="new-password" minlength="8"></label><small class="account-hint">Используй не менее 8 символов. Пароль проверяется правилами безопасности аккаунта.</small><label class="form-label">Повтори новый пароль<input type="password" id="passwordConfirm" autocomplete="new-password" minlength="8"></label><button type="button" class="dialog-cancel" id="changePasswordButton">Обновить пароль</button><p class="account-feedback" id="passwordChangeStatus" role="status" aria-live="polite"></p></div>
+      </section>
+      <p class="profile-local-note">Профиль и личные границы сохраняются в аккаунте.</p>
+      <div class="dialog-actions profile-settings-actions"><button class="dialog-cancel" type="button" data-action="logout" id="logoutButton" hidden>Выйти из аккаунта</button><button class="dialog-cancel" type="button" data-close-profile-settings>Отмена</button><button class="dialog-submit" id="saveProfileSettings" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog class="appearance-dialog" id="appearanceSettingsDialog" aria-labelledby="appearanceTitle">
+    <form id="appearanceSettingsForm">
+      <header class="appearance-heading"><div><span class="section-kicker"><span class="kicker-line"></span> ВИД И ДВИЖЕНИЕ</span><h2 id="appearanceTitle">Оформление Velora</h2><p>Настрой настроение интерфейса под себя.</p></div><button class="dialog-close" type="button" data-close-appearance aria-label="Закрыть настройки оформления">×</button></header>
+      <fieldset class="appearance-themes"><legend>Цветовая тема</legend><div class="appearance-theme-grid">
+        <button type="button" class="appearance-theme-option selected" data-appearance-theme="velora" aria-pressed="true"><i class="theme-swatch theme-swatch-velora"></i><span>Velora</span><small>Хвойный зелёный</small></button>
+        <button type="button" class="appearance-theme-option" data-appearance-theme="black" aria-pressed="false"><i class="theme-swatch theme-swatch-black"></i><span>Чёрная</span><small>Чистый обсидиан</small></button>
+        <button type="button" class="appearance-theme-option" data-appearance-theme="red" aria-pressed="false"><i class="theme-swatch theme-swatch-red"></i><span>Красная</span><small>Глубокий рубин</small></button>
+        <button type="button" class="appearance-theme-option" data-appearance-theme="blue" aria-pressed="false"><i class="theme-swatch theme-swatch-blue"></i><span>Синяя</span><small>Ночной океан</small></button>
+        <button type="button" class="appearance-theme-option" data-appearance-theme="violet" aria-pressed="false"><i class="theme-swatch theme-swatch-violet"></i><span>Фиолетовая</span><small>Мягкий аметист</small></button>
+      </div></fieldset>
+      <section class="appearance-effects" aria-labelledby="appearanceEffectsTitle"><div class="appearance-section-title"><h3 id="appearanceEffectsTitle">Эффекты</h3><p>Стеклянные поверхности и плавность переходов.</p></div><label class="appearance-toggle-row"><span><b>Liquid Glass</b><small>Полупрозрачные панели, мягкое размытие и блики.</small></span><input type="checkbox" id="liquidGlassToggle" checked><i aria-hidden="true"></i></label><label class="appearance-motion-row" for="motionStyle"><span><b>Анимации</b><small>Выбери характер движения интерфейса.</small></span><select id="motionStyle"><option value="full">Плавные и выразительные</option><option value="calm">Спокойные и короткие</option></select></label></section>
+      <p class="appearance-note">Тема сохраняется в этом браузере и применяется ко всем страницам.</p>
+      <footer class="appearance-actions"><button type="button" class="dialog-cancel" data-close-appearance>Отмена</button><button type="submit" class="dialog-submit">Сохранить оформление</button></footer>
+    </form>
+  </dialog>
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+    <div class="auth-shell">
+      <div class="auth-atmosphere" aria-hidden="true"><span class="auth-orb auth-orb-one"></span><span class="auth-orb auth-orb-two"></span><span class="auth-grid"></span><div class="auth-brand-lockup"><span class="brand-mark"><span>V</span><i></i></span><b>VELORA</b></div><div class="auth-art-copy"><span>ПРОСТРАНСТВО ТВОИХ ИСТОРИЙ</span><p>Каждая встреча<br>может стать началом.</p><i>Сохрани своих персонажей и возвращайся к разговорам.</i></div><span class="auth-art-index">01 — 05</span></div>
+      <section class="auth-content"><button type="button" class="dialog-close auth-close" data-close-auth aria-label="Закрыть окно входа">×</button><header class="auth-heading"><span class="section-kicker"><span class="kicker-line"></span> <span id="authEyebrow">РАДЫ ТЕБЕ</span></span><h2 id="authTitle">С возвращением</h2><p id="authDescription">Войди, чтобы продолжить свои истории.</p></header>
+        <div class="auth-tabs" id="authTabs" role="group" aria-label="Выбери действие"><button type="button" class="selected" data-auth-mode="login" aria-pressed="true">Войти</button><button type="button" data-auth-mode="register" aria-pressed="false">Создать аккаунт</button></div>
+        <form id="authForm" class="auth-form" novalidate>
+          <label class="auth-field" id="authNameField" hidden>Как тебя зовут?<input name="name" type="text" maxlength="32" autocomplete="name" placeholder="Твоё имя"></label>
+          <label class="auth-field" id="authEmailField">Электронная почта<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+          <div class="auth-field" id="authPasswordField"><label for="authPassword">Пароль</label><span class="auth-input-wrap"><input id="authPassword" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Не меньше 8 символов"><button type="button" data-auth-toggle="#authPassword" aria-label="Показать пароль">Показать</button></span><small id="authPasswordHint" hidden>Используй не меньше 8 символов.</small></div>
+          <div class="auth-field" id="authConfirmField" hidden><label for="authConfirmPassword">Повтори пароль</label><span class="auth-input-wrap"><input id="authConfirmPassword" name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Введи пароль ещё раз"><button type="button" data-auth-toggle="#authConfirmPassword" aria-label="Показать повтор пароля">Показать</button></span></div>
+          <button type="button" class="auth-forgot" id="authForgotButton" data-auth-mode="reset">Забыл пароль?</button>
+          <p class="auth-feedback" id="authFeedback" role="status" aria-live="polite" hidden></p>
+          <button class="auth-submit" type="submit"><span id="authSubmitLabel">Войти</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+        <footer class="auth-footer" id="authFooter"><span id="authSwitchText">Впервые в Velora?</span><button type="button" id="authSwitchButton" data-auth-mode="register">Создать аккаунт</button></footer>
+      </section>
+    </div>
+  </dialog>
+  <velora-character-profile id="characterProfile"></velora-character-profile>
+  <dialog class="creator-preview-dialog" id="creatorPreviewDialog" aria-labelledby="creatorPreviewDialogTitle"><div class="creator-preview-dialog-inner"><div class="creator-preview-dialog-heading"><div><span class="section-kicker"><span class="kicker-line"></span> ПЕРЕД ПУБЛИКАЦИЕЙ</span><h2 id="creatorPreviewDialogTitle">Так увидят персонажа</h2></div><button type="button" class="dialog-close" data-close-creator-preview aria-label="Закрыть предпросмотр">×</button></div><div id="creatorPreviewDialogContent"></div><div class="creator-preview-dialog-actions"><button type="button" class="dialog-cancel" data-close-creator-preview>Продолжить редактирование</button><button type="button" class="dialog-submit" id="creatorPreviewSave" data-action="submit-from-preview">Сохранить персонажа</button></div></div></dialog>
+  <dialog class="world-editor-dialog" id="worldEditorDialog" aria-labelledby="worldEditorTitle"><form id="worldForm" class="world-editor-form"><header class="world-editor-header"><div><span class="section-kicker"><span class="kicker-line"></span> КОНСТРУКТОР МИРА</span><h2 id="worldEditorTitle">Создать мир</h2><p>Настрой атмосферу, жителей и степень свободы.</p></div><button type="button" class="dialog-close" data-close-world-editor aria-label="Закрыть редактор мира">×</button></header><div class="world-editor-content"><div class="world-editor-fields">
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>01</span><div><h3>Основа мира</h3><p>Идея, место и первое событие.</p></div></div><div class="world-form-grid"><label class="world-form-field">Название<input name="name" required maxlength="42" placeholder="Например, Туманный берег"></label><label class="world-form-field">Жанр<select name="genre"><option value="fantasy">Фэнтези</option><option value="mystery">Тайна и драма</option><option value="scifi">Научная фантастика</option><option value="slice">Повседневность</option><option value="adventure">Приключение</option><option value="other">Свой жанр</option></select></label><label class="world-form-field world-field-wide">Короткое описание<textarea name="description" required maxlength="220" rows="2" placeholder="Что делает этот мир особенным?"></textarea></label><label class="world-form-field">Тон истории<select name="tone"><option value="balanced">Сбалансированный</option><option value="warm">Тёплый и уютный</option><option value="dramatic">Серьёзный и драматичный</option><option value="dark">Мрачный и напряжённый</option><option value="playful">Лёгкий и ироничный</option></select></label><label class="world-form-field">Цветовая тема<select name="palette"><option value="mist">Морской туман</option><option value="moss">Хвойный лес</option><option value="ember">Тёплый янтарь</option><option value="dusk">Сумерки</option></select></label><div class="world-form-field world-field-wide"><span>Обложка мира</span><label class="world-cover-upload" for="worldCoverFile"><b>Загрузить изображение</b><small>JPG, PNG или WebP · до 12 МБ</small><input id="worldCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="world-cover-actions"><small id="worldCoverStatus" role="status" aria-live="polite">Можно использовать цветовую тему без фото.</small><button type="button" id="removeWorldCover" hidden>Убрать фото</button></div></div><label class="world-form-field world-field-wide">Стартовая локация<input name="startLocation" maxlength="80" placeholder="Место, где начинается знакомство"></label><label class="world-form-field world-field-wide">Начальная ситуация<textarea name="openingScene" maxlength="380" rows="3" placeholder="Что происходит в мире в момент начала?"></textarea></label><label class="world-form-field world-field-wide">Законы и важные факты мира<textarea name="lore" maxlength="900" rows="4" placeholder="Правила магии, технологии, культуры, истории и другие неизменные факты"></textarea></label></div></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>02</span><div><h3>Свобода и сюжет</h3><p>Главный режим — жить в мире без обязательного маршрута.</p></div></div><label class="world-mode-card"><span><b>Sandbox Mode</b><small>Мир развивается, но не подталкивает к заданному сюжету.</small></span><input type="checkbox" name="sandboxMode" checked><i></i></label><label class="world-mode-card world-director-card"><span><b>World Director</b><small>Создаёт сюжетные поводы и помогает истории двигаться вперёд.</small></span><input type="checkbox" name="directorEnabled"><i></i></label><small class="world-mode-hint" id="worldDirectorHint">Чтобы включить сюжетное направление, сначала отключи Sandbox Mode.</small><div class="world-form-grid world-director-settings"><label class="world-form-field">Темп сюжетных событий<select name="directorPace"><option value="slow">Медленный</option><option value="balanced" selected>Сбалансированный</option><option value="fast">Динамичный</option></select></label><label class="world-form-field">Сила сюжетных поводов<input name="directorIntensity" type="range" min="0" max="100" value="35"><small class="world-range-value" data-range-value="directorIntensity">35%</small></label></div></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>03</span><div><h3>Автономные NPC</h3><p>Жители могут действовать и строить отношения самостоятельно.</p></div></div><label class="world-mode-card"><span><b>Автономное поведение</b><small>NPC могут сами начинать разговоры и менять планы.</small></span><input type="checkbox" name="npcAutonomy" checked><i></i></label><div class="world-form-grid"><label class="world-form-field">Инициативность жителей<input name="npcInitiative" type="range" min="0" max="100" value="60"><small class="world-range-value" data-range-value="npcInitiative">60%</small></label><label class="world-form-field">Память NPC<select name="npcMemory"><option value="recent">Важные события</option><option value="long" selected>Длинная память</option><option value="reset">Без сохранения памяти</option></select></label></div><div class="world-check-row"><label><input type="checkbox" name="npcRelationships" checked> Отношения между NPC меняются</label><label><input type="checkbox" name="npcGoals" checked> У NPC есть личные цели</label></div></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>04</span><div><h3>World Generation Engine</h3><p>Глубина устройства мира и разнообразие событий.</p></div></div><button class="world-engine-generate" type="button" id="worldGenerateButton">Сгенерировать основу и жителей</button><small class="world-engine-status" id="worldGenerateStatus" role="status" aria-live="polite"></small><div class="world-form-grid"><label class="world-form-field">Глубина лора<select name="loreDepth"><option value="light">Лёгкая</option><option value="balanced" selected>Подробная</option><option value="deep">Глубокая энциклопедия</option></select></label><label class="world-form-field">Размер пространства<select name="mapScale"><option value="district">Одна локация</option><option value="region" selected>Регион</option><option value="world">Большой мир</option></select></label><label class="world-form-field world-field-wide">Неожиданные события<input name="eventFrequency" type="range" min="0" max="100" value="35"><small class="world-range-value" data-range-value="eventFrequency">35%</small></label></div></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>05</span><div><h3>Unified Roleplay Engine</h3><p>Управляй тем, как мир отвечает на действия пользователя.</p></div></div><div class="world-form-grid"><label class="world-form-field world-field-wide">Баланс описаний и диалогов<input name="narrationBalance" type="range" min="0" max="100" value="45"><small class="world-range-ends"><span>Больше диалогов</span><span>Больше описаний</span></small></label><label class="world-form-field">Свобода действий<select name="playerAgency"><option value="high" selected>Максимальная</option><option value="guided">С мягкими подсказками</option><option value="defined">Заданные действия</option></select></label><label class="world-form-field">Последовательность мира<select name="continuity"><option value="strict" selected>Строгая</option><option value="flexible">Гибкая</option><option value="dreamlike">Сновидческая</option></select></label></div></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>06</span><div><h3>Личные границы</h3><p>Темы и детали, которые не должны появляться в этом мире.</p></div></div><label class="world-form-field world-field-wide">Исключённые темы<textarea name="avoidTopics" maxlength="500" rows="3" placeholder="Например: жестокость к детям, пауки, романтика"></textarea><small>Запиши темы через запятую или опиши ограничение словами.</small></label><label class="world-form-field world-field-wide">Общее ограничение тона<textarea name="toneBoundaries" maxlength="300" rows="2" placeholder="Например: без графичных описаний и внезапного ужаса"></textarea></label></section>
+    <section class="world-editor-panel"><div class="world-panel-heading"><span>07</span><div><h3>Персонажи мира</h3><p>Выбери знакомых, которые будут жить в этом пространстве.</p></div></div><div class="world-cast-options" id="worldCastOptions"></div></section>
+  </div><aside class="world-editor-preview-column"><span class="world-preview-label">ПРЕДПРОСМОТР</span><article class="world-preview-card world-palette-mist" id="worldPreviewCard"><span class="world-preview-kicker" id="worldPreviewGenre">ФЭНТЕЗИ · ПЕСОЧНИЦА</span><h3 id="worldPreviewName">Название мира</h3><p id="worldPreviewDescription">Короткое описание поможет представить атмосферу.</p><div class="world-preview-location"><span>ТОЧКА СТАРТА</span><b id="worldPreviewLocation">Локация ещё не выбрана</b></div><div class="world-preview-badges"><span id="worldPreviewMode">Песочница</span><span id="worldPreviewNpc">Автономные NPC</span></div></article><p class="world-preview-note">Все параметры можно изменить после создания.</p></aside></div><footer class="world-editor-footer"><button type="button" class="dialog-cancel" data-close-world-editor>Отмена</button><button type="submit" class="dialog-submit" id="saveWorldButton">Создать мир</button></footer></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button type="button" id="toastAction" hidden></button></div>
+</body>
+</html>

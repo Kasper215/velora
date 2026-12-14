@@ -1,0 +1,34 @@
+.message-content { display: grid; min-width: 0; max-width: 100%; gap: 5px; }
+.message-actions { display: flex; align-items: center; gap: 5px; min-height: 22px; opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+.message-row.mine .message-actions { justify-content: flex-end; }
+.message-row:not(.mine) .message-actions { padding-left: 34px; opacity: 1; pointer-events: auto; }
+.message-row:hover .message-actions,
+.message-row:focus-within .message-actions { opacity: 1; pointer-events: auto; }
+.message-action { border: 1px solid transparent; border-radius: 6px; background: transparent; color: #87948e; padding: 4px 7px; font-size: 10px; line-height: 1.2; cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.message-action:hover { border-color: #34433f; background: #1b2726; color: #d1e0d8; }
+.message-action.primary { border-color: #375d52; background: #1a302c; color: #bce0d2; }
+.message-action.primary:hover { background: #24473e; color: #effff8; }
+.message-icon-action { display: grid; place-items: center; width: 24px; height: 23px; padding: 3px; }
+.message-icon-action svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.message-icon-action.selected { color: #b9e3d1; background: #1a302c; }
+.message-icon-action[data-message-feedback="dislike"].selected { color: #e5b3ac; background: #342323; }
+.message-icon-action:disabled { opacity: .5; cursor: wait; }
+.message-row:not(.mine) .message-bubble:not(.typing-bubble) { font-family: var(--serif); font-size: 15px; line-height: 1.65; }
+.message-bubble:not(.typing-bubble) { display: flex; flex-direction: column; gap: 0; white-space: normal; }
+.message-paragraph { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-paragraph.narration { font-style: italic; }
+.message-paragraph.dialogue { font-style: normal; }
+.message-paragraph.paragraph-break { margin-top: 8px; }
+.dialogue-dash { white-space: pre; }
+.message-edit-form { display: grid; width: min(100%, 540px); gap: 8px; }
+.message-edit-form textarea { width: 100%; min-width: 240px; resize: vertical; border: 1px solid #42685e; border-radius: 11px; background: #121a1c; color: var(--text); padding: 10px 12px; font: 13px/1.55 var(--sans); }
+.message-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+@media (hover: none), (max-width: 700px) {
+  .message-actions { opacity: 1; pointer-events: auto; }
+  .message-edit-form textarea { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-actions, .message-action { transition: none; }
+}
